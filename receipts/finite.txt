@@ -1,0 +1,3 @@
+cluster: 6504 exact comparisons against independent membership oracles
+split: 6504 exact comparisons against independent membership oracles
+tournament: 6504 exact comparisons against independent membership oracles

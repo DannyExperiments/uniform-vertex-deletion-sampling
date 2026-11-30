@@ -1,0 +1,6 @@
+{"version": "1.2.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "uniform_vertex_deletion_sampling",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

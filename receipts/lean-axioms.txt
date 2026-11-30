@@ -1,0 +1,2 @@
+'UniformDeletion.firstHit' depends on axioms: [propext, Quot.sound]
+'UniformDeletion.firstHitIndexUnique' does not depend on any axioms

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this manuscript using its title and citation identity."
+title: "Exact uniform sampling of vertex-deletion yes-instances"
+type: software
+authors:
+  - name: DannyExperiments
+keywords:
+  - fixed-parameter tractability
+  - exact uniform sampling
+  - vertex deletion
+  - cluster graphs
+  - split graphs
+  - feedback vertex set in tournaments
+preferred-citation:
+  type: article
+  title: "Exact uniform sampling of vertex-deletion yes-instances"
+  authors:
+    - name: DannyExperiments

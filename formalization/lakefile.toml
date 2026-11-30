@@ -1,0 +1,5 @@
+name = "uniform_vertex_deletion_sampling"
+version = "1.0.0"
+defaultTargets = ["Supporting"]
+[[lean_lib]]
+name = "Supporting"

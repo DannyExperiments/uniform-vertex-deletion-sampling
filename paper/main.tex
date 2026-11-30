@@ -1,0 +1,71 @@
+\documentclass[a4paper,11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\raggedbottom
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<5><6><7><8><9><10><10.95><12><14.4><17.28><20.74><24.88> cmbx10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<5><6><7><8> cmmi8 <9> cmmi9 <10><10.95><12><14.4><17.28><20.74><24.88> cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<5><6><7> cmsy7 <8> cmsy8 <9> cmsy9 <10><10.95><12><14.4><17.28><20.74><24.88> cmsy10}{}
+\newtheorem{theorem}{Theorem}
+\title{Exact uniform sampling of vertex-deletion yes-instances}
+\hypersetup{pdftitle={Exact uniform sampling of vertex-deletion yes-instances}}
+\date{30 November 2026}
+\begin{document}
+\begin{abstract}
+For each of Cluster Vertex Deletion, Split Vertex Deletion and Feedback Vertex Set in Tournaments, we give an exact uniform sampler of the labeled yes-instances with deletion budget \(k\). The algorithm uses fair random bits and takes expected \(2^{O(k)}n^{O(1)}\) bit operations. This answers the three sampling clauses in H\'ebert-Johnson's dissertation.
+\end{abstract}
+\maketitle
+
+\section{The sampling problem}
+Let \([n]=\{1,\ldots,n\}\), with \([0]=\emptyset\). Let \(\mathcal C\) be the cluster graphs, split graphs or transitive tournaments. A cluster graph is a union of disjoint cliques. A split graph admits a partition into a clique and a stable set. A transitive tournament has a total order that directs every arc forward. In the first two cases the input objects are labeled simple graphs. In the third they are labeled tournaments. The sampling input is a pair \((n,k)\), and an eligible object is an object \(G\) on \([n]\) for which \(G-S\in\mathcal C\) for some \(|S|\le k\). We may replace \(k>n\) by \(n\).
+
+\begin{theorem}
+For each of the three classes, there is a fair-bit algorithm that outputs an exactly uniform eligible object in expected \(2^{O(k)}n^{O(1)}\) bit time.
+\end{theorem}
+
+The dissertation gives exact counts of these labeled yes-instances in Chapter~4 and poses the sampling question in \S5.3, p.~223 \cite{hebert}. An ordinary edge-by-edge sampling reduction would use constrained counts conditional on a partial adjacency assignment. The candidate sampler below instead uses a rejection scheme over deletion witnesses.
+
+\section{A distribution on marked objects}
+Fix \(m=n-k\). Heredity allows any witness of size at most \(k\) to be padded to a witness of size \(k\). Sample a uniform \(k\)-set \(S\), then a uniform \(H\in\mathcal C\) on \(R=[n]\setminus S\), and independently set each edge or arc meeting \(S\) with one fair bit. Every set \(S\) has the same number of completions. Thus every pair \((G,S)\) with \(G-S\in\mathcal C\) has the same probability. If \(M(G)\) is the number of these witnesses for \(G\), accept \(G\) with probability \(1/M(G)\). For each eligible \(G\), its \(M(G)\) pairs contribute the same combined acceptance probability as for every other eligible \(G\). Independent repetition returns exactly the conditional uniform law. An integer uniform on \(\{1,\ldots,N\}\) can be drawn in expected \(O(1+\log N)\) fair bits by rejecting candidates above \(N\) from the next power of two.
+
+\subsection{Computing the multiplicity}
+Maintain disjoint sets \(A,B\) of forced and forbidden deletions. If \(|A|>k\), return zero. In \(G-A\), find an induced \(P_3\), directed triangle, or one of \(2K_2,C_4,C_5\), as appropriate. These are complete obstruction lists for the respective targets \cite{hebert,foldes}. If there is no obstruction, return \(\binom{n-|A|-|B|}{k-|A|}\), with out-of-range indices interpreted as zero. By heredity this counts all completions. Otherwise list the obstruction vertices outside \(B\) in order \(f_1,\ldots,f_s\). For each \(i\), add \(f_i\) to \(A\) and \(f_1,\ldots,f_{i-1}\) to \(B\), and sum the recursive counts. A valid completion must hit the obstruction and belongs only to the branch specifying its first hit. At most five children and depth at most \(k+1\) give \(5^{O(k)}n^{O(1)}\) bit time, since obstruction detection uses fixed-size enumeration and witness counts have at most \(n+1\) bits.
+
+\subsection{Sampling the residual instance}
+\begin{itemize}
+\item Cluster graphs correspond to set partitions. Precompute Bell numbers with \(B_0=1\) and \(B_t=\sum_{j=1}^t \binom{t-1}{j-1}B_{t-j}\). Sample the size of the block of the least label proportionally to these summands, choose its remaining labels uniformly and recurse. Every fixed block and partition of its complement then has mass \(1/B_t\). Bell numbers have \(O(t\log(t+2))\) bits.
+\item In a transitive tournament each pair of distinct vertices fixes their order, so a uniform permutation gives a uniform residual tournament.
+\item For split graphs, choose a clique size \(a\) with weight \(\binom m a 2^{a(m-a)}\), take a uniform clique set of that size and choose the crossing edges independently. Each marked split graph is equally likely. Any other clique--stable-set partition changes at most one vertex in each direction, because the intersection of a clique and a stable set has size at most one. Enumerate these at most \((m+1)^2\) shifts and count the valid partitions. An inverse-multiplicity rejection produces a uniform residual in at most \((m+1)^2\) trials in expectation. The integer weights have \(O(m^2+1)\) bits.
+\end{itemize}
+The residual instance is unique at size zero in all three cases. Each residual sampler uses expected polynomial bit time.
+
+\section{Bounding rejection}
+For \(m<128(k+1)\), we have \(n<129(k+1)\) and acceptance at least \(2^{-n}\) because \(M(G)\le\binom n k\). It remains to bound rejection when \(m\ge128(k+1)\).
+
+Fix the planted witness \(S\) and condition on its residual \(H\). If a second \(k\)-set \(T\) works, then some \(v\in S\setminus T\) survives. Put \(D=R\cap T\). Its size is at most \(k\), and by heredity \(H-D\) with \(v\) adjoined lies in the target class. The \(m\) adjacency or direction bits from \(v\) to \(R\) are fair and independent conditional on \(H\). For \(L\) fair bits and a fixed template, the probability of disagreeing in at most \(r\le L/32\) positions is at most
+\[
+  2^{-L}\sum_{i=0}^r\binom Li\le
+  2^{-L}4^r(1+1/4)^L\le [(5/8)2^{1/16}]^L\le 2^{-L/2}.
+\]
+The middle estimate weights each binomial term by \(4^{-i}\) and uses \(4^{r-i}\ge1\) in the truncated sum.
+
+\subsection{Clusters and tournaments}
+In a cluster graph, \(v\) must be isolated or must join exactly one surviving clique. Its bits then match, outside \(D\), either the zero template or the indicator of an original clique of \(H\). In a transitive tournament, the slot of \(v\) in the surviving total order extends to some slot in the original order, for example immediately after its last surviving predecessor if there is one. In either case there are at most \(m+1\) templates and at most \(k\) discrepancies per template. A union bound over \(v\) and the templates gives \(k(m+1)2^{-m/2}<1/4\).
+
+\subsection{Split graphs}
+First assume that \(H\) admits a split partition \((C,I)\) with both parts of size at least \(m/4\), and choose one deterministically from \(H\). The restriction of this partition to \(R\setminus D\) is split. Any new partition there differs by at most one surviving vertex in each direction. If \(v\) enters the clique, its bits on \(C\) have at most \(k+1\) zeros, after accounting for the removed vertices and one possible shift. If \(v\) enters the stable set, its bits on \(I\) have at most \(k+1\) ones. Since \(k+1\le m/128\), the template bound gives \(2^{-m/8}\) for each alternative. The conditional union bound is \(2k2^{-m/8}<1/4\).
+
+There are at most \(2^m2^{3m^2/16}\) marked split graphs with a part smaller than \(m/4\), because the number of edges free to vary is at most \(3m^2/16\). Each graph with no partition of the required sizes contributes at least one such marked graph. There are at least \(2^{\lfloor m^2/4\rfloor}\) split graphs in total, obtained by fixing the two parts as nearly equal as possible and varying their crossing edges. Thus the probability that a uniform residual lacks a partition of the required sizes is at most \(2^{m+1-m^2/16}<1/4\).
+
+For the displayed bounds, whenever \(m\ge128\) both \(m+1\le2^{m/8}\) and \(m\le2^{m/16}\) follow by checking at 128 and comparing logarithmic derivatives. Use \(k\le m\), and observe that \(m+1-m^2/16\) decreases for \(m\ge128\). Consequently the planted witness is unique with probability at least \(1/2\) in every large-residual case. The trial always accepts when the witness is unique. If \(p\) is the acceptance probability and \(C\) is the cost of one trial, the expected total cost is \(\sum_{j\ge0}(1-p)^j\mathbf E C\), since reaching a trial depends only on earlier trials. This applies even if the trial cost and its own acceptance are dependent. Both residual regimes give the asserted complexity.
+
+\section{An example and prior work}
+For Cluster Vertex Deletion with \(n=3,k=1\), every graph is eligible, and every singleton is a witness since any two-vertex graph is a cluster graph. Each \(G\) has precisely three pairs \((G,S)\) and trial acceptance probability \(1/3\) conditional on \(G\). For a case with different witness counts, take \(n=4,k=1\). The edgeless graph has four witnesses. The graph whose only edges are \(12,23\) has three witnesses, namely \(\{1\},\{2\},\{3\}\), because deleting the isolated vertex 4 leaves a \(P_3\). In the pair distribution their proposal probabilities have ratio \(4:3\), while multiplying by \(1/4,1/3\) makes their accepted masses equal.
+
+The proposal on marked objects and correction of their bias use classical union-sampling ideas \cite{klm}. The thesis supplies the bounded-obstruction setting and existing deterministic counts \cite{hebert}. Labeled split-graph enumeration already treats marked clique--stable-set partitions \cite{bina,troyka}. The part-size condition in our proof concerns only the sizes of a witnessing partition. Troyka uses the term balanced for a different condition involving attainment of both the clique and independence numbers. The running-time argument combines exact witness multiplicity with class-specific restrictions on restoring a planted vertex. The stated result is exact sampling in expected time. The proof and the finite diagnostics have different scopes. The replay checks small multiplicities and class conditions, while the asymptotic rejection bounds are proved above.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}
